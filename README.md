@@ -1,15 +1,27 @@
 # Hongbo Yu (Herbert)
 
-Master of Computer Science student at Rice University, graduating December 2027. I build backend services, distributed systems and applied AI, and I measure them to show they work. I'm looking for **Summer 2027 software engineering and AI engineering internships** in the U.S. and am open to relocation.
+I'm a Master of Computer Science student at **Rice University**, graduating in December 2027. I'm looking for **Summer 2027 software engineering and AI engineering internships** in the U.S. and am open to relocation.
 
-**Experience:** Agent Development Intern at Autoagents (LLM agent workflows, 2026) · Backend Development Intern at Aqumon (payments and authentication, 2025)
+[Software engineering résumé](https://g1lollipop.github.io/assets/Hongbo_Yu_SWE.pdf) · [AI engineering résumé](https://g1lollipop.github.io/assets/Hongbo_Yu_AIE.pdf) · [Portfolio](https://g1lollipop.github.io/) · [LinkedIn](https://www.linkedin.com/in/herbert-yu-rice/) · [Email](mailto:hy75@rice.edu)
 
-## Selected projects
+At **Autoagents**, I built ticket workflows that pause for staff input and resume from a Redis checkpoint. At **Aqumon**, I worked on payment processing and authentication, including how to handle a Stripe event delivered twice.
 
-- **[Atlas](https://github.com/G1lollipop/atlas)** is a distributed job scheduler in Go that places jobs by CPU, memory and GPU and recovers from crashes without duplicating work. It passed 41 checks across 7 injected failures, and throughput scaled 3.9× from 1 to 16 workers. Its [predictive autoscaler](https://github.com/G1lollipop/atlas-predictive-autoscaler) cut queued job-minutes 95.5% vs. queue-triggered scaling at equal worker cost in simulation. [Benchmarks](https://github.com/G1lollipop/atlas/blob/main/docs/BENCHMARKS.md) · [Failure tests](https://github.com/G1lollipop/atlas/blob/main/docs/CHAOS.md)
-- **[FitCore](https://github.com/G1lollipop/fitcore)** is an AI fitness and nutrition app. Hybrid retrieval raised hit rate@5 from 52% to 70% over keyword-only search, and a LoRA-fine-tuned Qwen2.5-3B matched a larger model's accuracy within 1 point at 75% lower cost. [Live demo (sign-in required)](https://fitcore-web-eight.vercel.app/) · [Evaluation](https://github.com/G1lollipop/fitcore/blob/main/docs/quick-log-eval.md)
-- **[LSM-KV](https://github.com/G1lollipop/lsm-kv)** is a crash-safe key-value storage engine in C++20. It passed 12 crash-recovery tests, and Bloom filters cut block reads per missing-key lookup from 9.9 to 0.08. [Benchmark results](https://github.com/G1lollipop/lsm-kv/blob/main/bench/results/docker-20261202-141017-403/summary.md)
+## Backend and distributed systems
 
-Also: **[Fraud Risk Scoring](https://github.com/G1lollipop/fraud-risk-scoring)**, a daily card-review pipeline where fraud found per 100 cards reviewed rose from 5.14 to 13.14 on simulated transactions.
+### [Atlas](https://github.com/G1lollipop/atlas) · Go, PostgreSQL, Redis
 
-[Portfolio](https://g1lollipop.github.io/) · [LinkedIn](https://www.linkedin.com/in/herbert-yu-rice/) · [Email](mailto:hy75@rice.edu)
+What happens if a worker crashes just after committing a write? I extended a scheduler with resource reservations, leases and stable execution keys. In a [failure test](https://github.com/G1lollipop/atlas/blob/main/docs/CHAOS.md), a second attempt finished the job without duplicating the protected write. [Scaling benchmarks](https://github.com/G1lollipop/atlas/blob/main/docs/BENCHMARKS.md) · [Predictive autoscaler](https://github.com/G1lollipop/atlas-predictive-autoscaler)
+
+### [LSM-KV](https://github.com/G1lollipop/lsm-kv) · C++20, Linux
+
+I built an embedded storage engine and tested recovery by killing the process during flush and compaction. In a [five-run benchmark](https://github.com/G1lollipop/lsm-kv/blob/main/bench/results/docker-20261202-141017-403/summary.md), Bloom filters cut data-block reads per missing-key lookup from **9.90 to 0.08**.
+
+## Applied AI
+
+### [FitCore](https://github.com/G1lollipop/fitcore) · Python, vLLM, FastAPI, Next.js
+
+I replaced direct calorie prediction with USDA food retrieval, Gemma selection and nutrient calculations in Python. With Gemini fallback, the share of estimates in the reference range rose from **39.1% to 87.2%** across 156 held-out food phrases in an [offline evaluation](https://github.com/G1lollipop/fitcore/blob/main/nutrition/eval/results/r6-5-test.md). [Try the fixed-example demo](https://fitcore-web-eight.vercel.app/quick-log-demo.html)
+
+### [Fraud Risk Scoring](https://github.com/G1lollipop/fraud-risk-scoring) · Python, scikit-learn
+
+I built a daily review queue for 100 cards with a seven-day delay in fraud reports. Across [28 simulated days](https://github.com/G1lollipop/fraud-risk-scoring/blob/main/results/forward_v1/final/daily_metrics.csv), adding terminal history and gradient boosting raised **Precision@100 from 5.14% to 13.14%** over a logistic regression baseline.
