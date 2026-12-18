@@ -2,7 +2,7 @@
 
 I'm a Master of Computer Science student at **Rice University** in Houston, graduating in December 2027. I'm looking for **Summer 2027 software engineering and machine learning engineering internships** in the US and am open to relocation.
 
-[SWE résumé](https://g1lollipop.github.io/assets/Hongbo_Yu_SWE.pdf) · [MLE résumé](https://g1lollipop.github.io/assets/Hongbo_Yu_MLE.pdf) · [Portfolio](https://g1lollipop.github.io/) · [LinkedIn](https://www.linkedin.com/in/herbert-yu-rice/) · [Email](mailto:hy75@rice.edu)
+[SWE résumé](https://g1lollipop.github.io/assets/Hongbo_Yu_SWE.pdf) · [Portfolio](https://g1lollipop.github.io/) · [LinkedIn](https://www.linkedin.com/in/herbert-yu-rice/) · [Email](mailto:hy75@rice.edu)
 
 I work on backend systems and machine learning. One problem keeps coming up across my projects. What happens when a request succeeds but the caller never gets a response? I handled duplicate payment events at Aqumon, then tackled the same problem in [Atlas](#atlas), where a worker can crash between committing a write and reporting success, and in [FitCore](#fitcore), where retrying a meal log could count the same calories twice.
 
