@@ -1,103 +1,111 @@
-# Hongbo Yu (Herbert)
+<picture>
+  <source media="(max-width: 768px) and (prefers-color-scheme: dark)" srcset="assets/banner-dark-narrow.svg">
+  <source media="(max-width: 768px)" srcset="assets/banner-light-narrow.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+  <img src="assets/banner-light.svg" width="100%" alt="Hongbo Yu (Herbert). I post-train small language models, build RAG and agent features, and measure what helped. Accuracy of Qwen3.5-0.8B on the GSM8K test: 32.3% at the start, 43.8% after SFT, 50.2% after GRPO.">
+</picture>
 
-I'm a Master of Computer Science student at **Rice University** in Houston, graduating in December 2027. I'm looking for **Summer 2027 software engineering and machine learning engineering internships** in the US and am open to relocation.
+I'm a Master of Computer Science student at **Rice University** in Houston, graduating in December 2027. I'm looking for **Summer 2027 internships in AI, machine learning and software engineering** in the US, and I'm open to relocation.
 
-[SWE résumé](https://g1lollipop.github.io/assets/Hongbo_Yu_SWE.pdf) · [Portfolio](https://g1lollipop.github.io/) · [LinkedIn](https://www.linkedin.com/in/herbert-yu-rice/) · [Email](mailto:hy75@rice.edu)
+[Portfolio](https://g1lollipop.github.io/) · [Résumé](https://g1lollipop.github.io/assets/Hongbo_Yu_SWE.pdf) · [LinkedIn](https://www.linkedin.com/in/herbert-yu-rice/) · [Email](mailto:hy75@rice.edu)
 
-I work on backend systems and machine learning. One problem keeps coming up across my projects. What happens when a request succeeds but the caller never gets a response? I handled duplicate payment events at Aqumon, then tackled the same problem in [Atlas](#atlas), where a worker can crash between committing a write and reporting success, and in [FitCore](#fitcore), where retrying a meal log could count the same calories twice.
-
-I also study when a model is worth deploying. In my [LLM Post-Training Lab](#llm-post-training-lab), I track how many tokens a model spends to solve a problem. In my [autoscaling experiments](#atlas-predictive-autoscaler), I measure how long jobs wait when two policies get the same amount of worker time.
-
-[Internships](#internships) · [Projects](#projects) · [Team projects](#team-projects) · [Open source](#open-source)
+| What I work on | Where to see it |
+| :-- | :-- |
+| **Post-training:** SFT, DPO and GRPO | [LLM Post-Training Lab](#llm-post-training-lab) |
+| **RAG and fine-tuning:** hybrid search, LoRA | [FitCore](#fitcore) |
+| **Agents:** LangGraph workflows, tool use | [Autoagents](#autoagents), [FitCore](#fitcore) |
+| **GPU scheduling and forecasting** | [Atlas](#atlas), [Autoscaler](#atlas-predictive-autoscaler) |
 
 ## Internships
 
-### Autoagents · Agent Development Intern
-*Beijing, China · March–July 2026 · Python, LangGraph, LangSmith, Redis, Pydantic*
+### Autoagents
+**Agent development intern** · Beijing · March–July 2026 · Python, LangGraph, LangSmith, Redis, Pydantic
 
-I worked on a support workflow that handled about 300 tickets a day across eight categories. Some tickets needed a staff member to fill in missing information. Restarting the workflow meant repeating work that had already succeeded. I stored checkpoints in Redis so staff could supply the missing details and resume at the interrupted step, saving about **five minutes per interrupted ticket**.
+I worked on an LLM support workflow that handled about 300 tickets a day. Across the redesigned workflow, the share of tickets resolved without staff rose from **35% to 75%**.
 
-I used LangSmith traces to locate steps where the model returned invalid output. I added Pydantic checks and targeted retries, and limited which tools each step could call. On a 300-case evaluation, invalid outputs fell from **11% to 2%**. Shorter prompts and fewer redundant calls also cut token use per ticket by 30% and latency from nine seconds to six.
+- **Reliability:** invalid model outputs fell from **11% to 2%** on a 300-case evaluation. I traced failures in LangSmith, then added Pydantic checks, targeted retries and limits on which tools each step could call.
+- **Cost and speed:** shorter prompts and fewer redundant calls cut tokens per ticket by 30% and latency from nine seconds to six.
+- **People in the loop:** Redis checkpoints let staff add missing details and resume at the interrupted step, which saved about five minutes per interrupted ticket.
 
-Across the redesigned workflow, the share of tickets resolved without staff intervention rose from **35% to 75%**.
+### Aqumon
+**Backend development intern** · Shenzhen · March–July 2025 · Java, Spring Boot, RocketMQ, Redis, Kubernetes, AWS EKS
 
-### Aqumon · Backend Development Intern
-*Shenzhen, China · March–July 2025 · Java, Spring Boot, RocketMQ, Redis, Kubernetes, AWS EKS*
+I worked on payments and authentication.
 
-I worked on payments and authentication. For Stripe webhooks, I saved incoming events before dispatching them through RocketMQ so the receiving service could hand off downstream processing. I combined Redis idempotency keys, database uniqueness constraints and order-state checks to prevent repeated deliveries from applying the same payment update twice.
-
-For a service with more than 10,000 users, I implemented device binding and a single active session per account using a dual-token JWT flow. This stopped sharing across **500+ accounts**. Redis handled access-token checks without a database lookup on each request.
-
-I also worked on handling traffic bursts. On Amazon EKS, I combined leaky-bucket rate limiting with Kubernetes autoscaling from two to four pods. Sustained throughput rose from **300 to 500 requests per second**.
+- **Payments:** saved Stripe events before dispatch through RocketMQ. Idempotency keys, database constraints and order-state checks kept repeated deliveries from applying the same payment update twice.
+- **Accounts:** device binding and a single active session stopped sharing across **500+ accounts**, in a service with more than 10,000 users.
+- **Traffic bursts:** rate limiting and autoscaling from two to four pods raised sustained throughput from **300 to 500 requests per second**.
 
 ## Projects
 
-### FitCore
-[Repository](https://github.com/G1lollipop/fitcore) · [Interactive demo with sample inputs](https://fitcore-web-eight.vercel.app/quick-log-demo.html) · [Architecture](https://github.com/G1lollipop/fitcore#architecture)
-
-FitCore lets someone type “I ate two eggs and ran for 20 minutes” and get separate meal and workout entries. I designed Quick Log so both entries and the daily totals are saved in one PostgreSQL transaction. A request ID scoped to the user prevents a retry from counting the same meal twice. The coaching assistant has read-only access and uses a FastAPI retrieval service to find sources it can cite.
-
-**Getting calories right.** I replaced direct calorie prediction with a pipeline that searches USDA food records, uses Gemma 4 E4B to select a food and portion, and calculates nutrients in Python. In an [offline evaluation of 156 held-out food phrases](https://github.com/G1lollipop/fitcore/blob/main/nutrition/eval/results/r6-5-test.md), the share of estimates within the reference calorie range rose from **39.1% to 87.2%** with Gemini fallback.
-
-**Choosing what to deploy.** I fine-tuned Gemma 4 E2B and E4B with LoRA. When I held prompts and retrieval candidates fixed, the [controlled comparisons](https://github.com/G1lollipop/fitcore/blob/main/nutrition/eval/results/r7a-controls.md) showed no clear advantage for the adapter. I kept the base E4B model in production, served through vLLM on an NVIDIA L40S. Quick Log gives each food eight seconds before trying a validated fallback.
-
 ### LLM Post-Training Lab
-[Repository](https://github.com/G1lollipop/LLM-Post-Training-Lab) · [Experiment report](https://github.com/G1lollipop/LLM-Post-Training-Lab/blob/main/OVERNIGHT.md) · [Run metrics](https://github.com/G1lollipop/LLM-Post-Training-Lab/blob/main/night_results.json)
+*In progress* · PyTorch, Transformers, PEFT · Qwen3.5 0.8B and 2B
 
-I'm studying how supervised fine-tuning (SFT), direct preference optimization (DPO) and reinforcement learning with GRPO affect mathematical reasoning in Qwen3.5-0.8B. I built a local training and evaluation workflow that saves checkpoints, checks final answers and tracks generation length. The official GSM8K test split stays untouched while I compare training choices.
+<picture>
+  <source media="(max-width: 768px) and (prefers-color-scheme: dark)" srcset="assets/lab-dark-narrow.svg">
+  <source media="(max-width: 768px)" srcset="assets/lab-light-narrow.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/lab-dark.svg">
+  <img src="assets/lab-light.svg" width="100%" alt="SFT on 3,000 worked solutions, then 64 GRPO updates, then five repeat runs at +6.1 points, then the official test at +6.3 points over SFT. A SQL agent is running now and has no result yet.">
+</picture>
 
-On the same 192 development questions, the base model solved **66**, and two SFT checkpoints each solved **86**. After 64 GRPO updates, one run solved **93**. Compared with the SFT checkpoint, it got 17 previously missed questions right and missed 10 it had solved before. I want to see whether that seven-question gain holds up across runs with the same generation budget.
+I train small language models after pre-training, with my own SFT, DPO and GRPO loops in PyTorch.
+
+- **Result:** on the official GSM8K test, GRPO added **6.3 points** to the supervised model, averaged over five runs (95% interval 4.1 to 8.6). I fixed the plan in advance and used the test once. Answers also got 9% longer.
+- **What didn't help:** DPO on 65 preference pairs gained nine answers and lost nine.
+- **Running now:** a SQL agent that can query a real database up to three times per question, trained on the public Spider data. There is no trained-model result yet.
+
+[Repository](https://github.com/G1lollipop/LLM-Post-Training-Lab) · [Experiment log](https://github.com/G1lollipop/LLM-Post-Training-Lab/blob/main/EXPERIMENTS.md) · [Roadmap](https://github.com/G1lollipop/LLM-Post-Training-Lab/blob/main/ROADMAP.md) · Models on Hugging Face: [SFT](https://huggingface.co/G1lollipop/Qwen3.5-0.8B-GSM8K-SFT-LoRA), [GRPO](https://huggingface.co/G1lollipop/Qwen3.5-0.8B-GSM8K-GRPO-LoRA)
+
+### FitCore
+*Live app, RAG in progress* · Next.js, PostgreSQL, Gemini · Research in PyTorch and vLLM
+
+<picture>
+  <source media="(max-width: 768px) and (prefers-color-scheme: dark)" srcset="assets/fitcore-dark-narrow.svg">
+  <source media="(max-width: 768px)" srcset="assets/fitcore-light-narrow.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/fitcore-dark.svg">
+  <img src="assets/fitcore-light.svg" width="100%" alt="A question goes to the coach, which picks what to look up and can only read. It uses your log, or a paper search that joins vector and BM25 rankings and is still in progress, and answers with the papers it used.">
+</picture>
+
+A phone-first fitness app. You type one sentence or photograph a meal, and AI writes the log for you to correct. A coach answers questions from your log and from research papers.
+
+- **RAG, in progress:** hybrid search joins vector and BM25 rankings over passages from more than 200 open-access works. Questions that need both your log and the papers are still an open problem, because the coach often looks up only one.
+- **Food estimates:** a model picks a USDA food and code does the arithmetic. On 156 held-out phrases, **87.2%** of calorie estimates were in range, with Gemini as a fallback for three. That compares with 39.1% for my earlier fine-tuned model and 78.8% for Gemini alone, on a test set that favors the USDA design.
+- **What I didn't ship:** LoRA on Gemma 4 E4B gained 2.9 points, too little to be sure of (95% interval −2.2 to +8.0). I also served the food pipeline with vLLM on an L40S GPU, then moved the live app to Gemini because one cold start took 134 seconds.
+
+[Try the app](https://fitcore-web-eight.vercel.app/) (choose the demo, no sign-up) · [Repository](https://github.com/G1lollipop/fitcore) · [Project overview](https://github.com/G1lollipop/fitcore/blob/main/docs/project-overview.md) · [Food test](https://github.com/G1lollipop/fitcore/blob/main/nutrition/eval/results/r6-5-test.md) · [LoRA comparison](https://github.com/G1lollipop/fitcore/blob/main/nutrition/eval/results/r7a-controls.md)
 
 ### Atlas
-[Repository](https://github.com/G1lollipop/atlas) · [Failure tests](https://github.com/G1lollipop/atlas/blob/main/docs/CHAOS.md) · [Benchmarks](https://github.com/G1lollipop/atlas/blob/main/docs/BENCHMARKS.md) · [Project origins](https://github.com/G1lollipop/atlas/blob/main/docs/PROVENANCE.md)
+Go, PostgreSQL, Redis, Kubernetes, OpenTelemetry
 
-I extended a Go scheduler to account for CPU, memory, GPU and VRAM when assigning jobs. Atlas reserves those resources and assigns a job in one PostgreSQL transaction. In a race between 32 workers, only one acquired the assignment.
+<picture>
+  <source media="(max-width: 768px) and (prefers-color-scheme: dark)" srcset="assets/atlas-dark-narrow.svg">
+  <source media="(max-width: 768px)" srcset="assets/atlas-light-narrow.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/atlas-dark.svg">
+  <img src="assets/atlas-light.svg" width="100%" alt="A job that needs one GPU with 4 GB reaches the Atlas scheduler, which checks fit and reserves CPU, memory, GPU and VRAM together. It chooses the 8 GB GPU and leaves the 48 GB GPU free for a big job.">
+</picture>
 
-The failure case I cared most about was a worker dying just after a database commit. I killed a worker at that point and let another attempt pick up the job. The retry reused the execution key, and the database contained **one protected write across two attempts**. Atlas provides at-least-once delivery, so handlers that call external services still need to handle retries safely.
+A job scheduler for mixed CPU and GPU work. I extended a Go scheduler to match each job to a worker by CPU, memory, GPU and VRAM.
 
-In local benchmarks, throughput rose from 25 to 97 jobs per second as I scaled from one to 16 workers. To investigate why scaling slowed, I held the pool at eight workers and shortened the scheduler polling interval from 100 ms to 20 ms. Median throughput rose 14%, while the fraction of database samples showing lock waits rose from 17.9% to 25.7%.
+- **GPU placement:** best fit left **16% less** VRAM stranded than first fit, with no gain in throughput. The GPUs in these tests are simulated.
+- **Crash recovery:** I killed a worker right after a database commit. The retry reused the same execution key, and the database held **one protected write** across two attempts.
+
+[Repository](https://github.com/G1lollipop/atlas) · [Benchmarks](https://github.com/G1lollipop/atlas/blob/main/docs/BENCHMARKS.md) · [Failure tests](https://github.com/G1lollipop/atlas/blob/main/docs/CHAOS.md) · [Project origins](https://github.com/G1lollipop/atlas/blob/main/docs/PROVENANCE.md)
 
 ### Atlas Predictive Autoscaler
-[Repository](https://github.com/G1lollipop/atlas-predictive-autoscaler) · [CPU replay](https://github.com/G1lollipop/atlas-predictive-autoscaler/blob/main/atlas_scaler/cpu-results.json) · [GPU replay](https://github.com/G1lollipop/atlas-predictive-autoscaler/blob/main/atlas_scaler/gpu-results.json)
+Python, NumPy, ridge regression · Based on the HPA-Plus design
 
-Waiting for a queue to grow before starting workers can leave jobs waiting through a predictable burst. I trained ridge regression models to forecast arrivals three minutes ahead and built a simulator to compare scaling early with reacting to queue length.
+<picture>
+  <source media="(max-width: 768px) and (prefers-color-scheme: dark)" srcset="assets/autoscaler-dark-narrow.svg">
+  <source media="(max-width: 768px)" srcset="assets/autoscaler-light-narrow.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/autoscaler-dark.svg">
+  <img src="assets/autoscaler-light.svg" width="100%" alt="Queued job-minutes per day in simulation. CPU pool: 91,276 with a queue trigger and 4,092 with the forecast. GPU pool: 37,122 with a queue trigger and 57,823 with the forecast.">
+</picture>
 
-I gave both policies the same worker-minutes within each pool and measured total time spent in the queue across all jobs. Across three simulated days of periodic traffic, forecasting **reduced CPU backlog by 95.5%** but **increased GPU backlog by 55.8%** under a tighter GPU budget. The GPU result illustrates the risk of scaling too early when the pool has little capacity to spare.
+Can a forecast shorten the queue without paying for more worker time? I trained a model to predict job arrivals three minutes ahead, then compared it with scaling on queue length. Both got the same worker-minutes.
 
-### Fraud Risk Scoring
-[Repository](https://github.com/G1lollipop/fraud-risk-scoring) · [Daily pipeline](https://github.com/G1lollipop/fraud-risk-scoring/blob/main/fraudrisk/batch.py) · [Daily evaluation](https://github.com/G1lollipop/fraud-risk-scoring/blob/main/results/forward_v1/final/daily_metrics.csv)
+- **CPU:** forecasting cut the backlog by **95.5%** on periodic traffic.
+- **GPU:** under a tighter budget, forecasting made the backlog **55.8% worse**. Scaling too early hurts when there is little capacity to spare.
 
-An analyst can investigate 100 cards a day, and confirmed fraud reports arrive a week late. I built a Python pipeline that ranks distinct cards at the end of each day. It trains only on labels available at the cutoff and waits for later reports before scoring the review queue.
+These are simulations, and a trial on a live cluster is still to come.
 
-I replayed 267,908 simulated transactions across two 14-day windows. With the same 2,800 review slots, logistic regression using card history flagged 144 fraud-positive card-days. Adding payment-terminal history and switching to gradient boosting raised that count to 368. **Precision@100 rose from 5.14% to 13.14%**. A card can count again if fraud occurs on another day.
-
-### LSM-KV
-[Repository](https://github.com/G1lollipop/lsm-kv) · [Recovery tests](https://github.com/G1lollipop/lsm-kv/blob/main/tests/recovery.py) · [Benchmark results](https://github.com/G1lollipop/lsm-kv/blob/main/bench/results/docker-20261202-141017-403/summary.md)
-
-I built an embedded key-value store in C++20 to explore what it takes to preserve an acknowledged write across a process crash. The engine uses a write-ahead log, an in-memory table, indexed SSTables and a manifest that tracks which files belong to the current database. I tested 12 recovery and integrity scenarios, including forced exits during flush and compaction.
-
-I also measured how much work the engine does looking for a key that isn't there. For missing keys within the tables' key ranges, Bloom filters reduced median data-block reads per lookup from **9.90 to 0.08**. With Bloom filters disabled, merging ten tables into one reduced reads from **7.79 to 1.00** on a mix of hits and misses.
-
-## Team projects
-
-### NOVA-MAT · Materials screening
-[Team repository](https://github.com/number8868/agentic-scientific-discovery) · [My interactive replay](https://github.com/number8868/agentic-scientific-discovery/pull/27) · [Evidence review](https://github.com/number8868/agentic-scientific-discovery/pull/15)
-
-In a 24-hour hackathon, our team built a prototype in which agents propose materials-screening experiments, challenge the evidence and choose a follow-up. I checked the agents' claims against saved results and built an interactive replay of a completed run. Visitors can pause at each decision, compare the alternatives and see how the findings change between discovery and holdout data.
-
-### Blur pooling and image stability · Rice University
-[Team repository](https://github.com/Zifeng-Zhou/BlurPooling-Shift-Invariance) · [Paper](https://github.com/Zifeng-Zhou/BlurPooling-Shift-Invariance/blob/main/report/paper.tex) · [My contribution](https://github.com/Zifeng-Zhou/BlurPooling-Shift-Invariance/pull/1)
-
-If a photo moves one pixel, does the classifier change its answer? I led the evaluation for our CIFAR-10 study, pairing runs by random seed and checking how shift direction and border padding affected the results. I also prepared the poster figure comparing one-, two- and four-pixel shifts.
-
-For models already trained on shifted images, blur pooling reduced the prediction flip rate from **15.68% to 10.04%** at one pixel, with little change in accuracy. The benefit disappeared at four pixels.
-
-## Open source
-
-**[DeepEval · PR #3478](https://github.com/confident-ai/deepeval/pull/3478)** — I submitted a patch to preserve voice evaluation data lost when exporting and reloading conversation datasets. I added regression tests for JSON, JSONL and CSV, including cases where zero latency and a false interruption flag need to survive serialization.
-
-**[LiteLLM · PR #47053](https://github.com/BerriAI/litellm/pull/47053)** — I proposed a change to help administrators diagnose spend-permission errors. The patch checks decoded permission names and returns an explanatory HTTP 403 when a feature requires an enterprise license. The proposal was closed without merging.
-
-## More work
-
-[Personal website](https://g1lollipop.github.io/) · [Website source](https://github.com/G1lollipop/G1lollipop.github.io) · [Rice COMP 576 scientific computing exercises](https://github.com/G1lollipop/comp576-assignment0)
+[Repository](https://github.com/G1lollipop/atlas-predictive-autoscaler) · [CPU results](https://github.com/G1lollipop/atlas-predictive-autoscaler/blob/main/atlas_scaler/cpu-results.json) · [GPU results](https://github.com/G1lollipop/atlas-predictive-autoscaler/blob/main/atlas_scaler/gpu-results.json)
